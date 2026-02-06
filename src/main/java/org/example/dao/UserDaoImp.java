@@ -8,15 +8,21 @@ import org.hibernate.Transaction;
 import java.util.List;
 import java.util.Optional;
 
-public class UserDaoRealize implements UserDao {
+public class UserDaoImp implements UserDao {
     @Override
     public void create(User user) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            Transaction transaction = session.beginTransaction();
-            session.persist(user);
-            transaction.commit();
-        } catch (Exception e) {
-            e.printStackTrace();
+            Transaction transaction = null;
+            try {
+                transaction = session.beginTransaction();
+                session.persist(user);
+                transaction.commit();
+            } catch (Exception e) {
+                if (transaction != null) {
+                    transaction.rollback();
+                }
+                e.printStackTrace();
+            }
         }
     }
 

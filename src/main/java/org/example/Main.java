@@ -1,8 +1,9 @@
 package org.example;
 
 import org.example.dao.UserDao;
-import org.example.dao.UserDaoRealize;
+import org.example.dao.UserDaoImp;
 import org.example.model.User;
+import org.example.util.HibernateUtil;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -10,28 +11,32 @@ import java.util.Optional;
 import java.util.Scanner;
 
 public class Main {
-    private static final UserDao userDao = new UserDaoRealize();
+    private static final UserDao userDao = new UserDaoImp();
     private static final Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
         System.out.println("User Service запущен. Выберите действие:");
 
-        while (true) {
-            printMenu();
-            int choice = getUserChoice();
+        try {
+            while (true) {
+                printMenu();
+                int choice = getUserChoice();
 
-            switch (choice) {
-                case 1 -> createUser();
-                case 2 -> findUserById();
-                case 3 -> showAllUsers();
-                case 4 -> updateUser();
-                case 5 -> deleteUser();
-                case 6 -> {
-                    System.out.println("До свидания!");
-                    System.exit(0);
+                switch (choice) {
+                    case 1 -> createUser();
+                    case 2 -> findUserById();
+                    case 3 -> showAllUsers();
+                    case 4 -> updateUser();
+                    case 5 -> deleteUser();
+                    case 6 -> {
+                        System.out.println("До свидания!");
+                        System.exit(0);
+                    }
+                    default -> System.out.println("Неверный выбор. Попробуйте снова.");
                 }
-                default -> System.out.println("Неверный выбор. Попробуйте снова.");
             }
+        } finally {
+            HibernateUtil.shutdown();
         }
     }
 
